@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Workspace · Elyde</title>
+  <meta name="description" content="Your Elyde workspace: a real terminal, projects and coding agents in the browser.">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../fonts/google.css">
+  <link rel="stylesheet" href="./vendor/xterm.css">
+  <link rel="stylesheet" href="./app.css">
+  <link rel="stylesheet" href="./app-polish.css">
+  <link rel="stylesheet" href="./features.css">
+  <link rel="stylesheet" href="./app-theme.css">
+  <link rel="stylesheet" href="./olympus-theme.css">
+  <script src="./app-theme.js"></script>
+</head>
+<body>
+
+  <div id="boot" class="boot">
+    <div class="boot-inner">
+      <img src="../elyde-logo.svg" alt="Elyde">
+      <div class="boot-bar"></div>
+    </div>
+  </div>
+
+  <!-- ------------------------------------------------------------ auth -->
+  <main id="auth" class="auth" hidden>
+    <section class="auth-left">
+      <a class="brand" href="../index.html"><img src="../elyde-logo.svg" alt="Elyde"></a>
+      <div class="auth-pitch">
+        <p class="eyebrow">Cloud dev boxes for crypto builders</p>
+        <h1>Ship on Elysium,<br>from the browser.</h1>
+        <p>Sign in with your wallet, open a terminal, start from a Elysium template and let your coding agents do the rest.</p>
+        <ul class="auth-points">
+          <li>Sign in with MetaMask, Rabby or any EVM wallet</li>
+          <li>Foundry (forge, cast, anvil) preinstalled</li>
+          <li>dApp, ERC-20 and smart contract templates</li>
+          <li>Claude Code, Codex, Gemini CLI, Grok Build, OpenCode</li>
+        </ul>
+      </div>
+      <p class="auth-foot" id="auth-foot">Invite-only · limited seats</p>
+    </section>
+
+    <section class="auth-right">
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist" aria-label="Authentication">
+          <button type="button" data-auth-tab="login" class="on" role="tab" aria-selected="true">Sign in</button>
+          <button type="button" data-auth-tab="signup" role="tab" aria-selected="false">Create account</button>
+        </div>
+        <form id="auth-form" novalidate>
+          <label>Email
+            <input id="auth-email" type="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+          </label>
+          <label>Password
+            <input id="auth-password" type="password" name="password" placeholder="At least 8 characters" autocomplete="current-password" minlength="8" required>
+          </label>
+          <label id="invite-row" hidden><span id="invite-label">Invite code</span>
+            <input id="auth-invite" type="text" name="invite" placeholder="CTC-XXXX-XXXX" autocomplete="off" spellcheck="false">
+          </label>
+          <p id="auth-error" class="form-error" role="alert"></p>
+          <button type="submit" class="btn primary" id="auth-submit">Sign in</button>
+        </form>
+        <div class="auth-or"><span>or</span></div>
+        <button type="button" class="btn wallet-btn" id="wallet-login">
+          <svg class="wallet-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V5.5A1.5 1.5 0 0 0 17.5 4h-12A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16"/><path d="M14 9h6v5h-6a2.5 2.5 0 0 1 0-5Z"/><circle cx="15.5" cy="11.5" r=".6" fill="currentColor"/></svg>
+          <span id="wallet-login-label">Continue with your wallet</span>
+        </button>
+        <p class="auth-hint" id="wallet-hint">New here? Enter your invite code in <b>Create account</b> first, then use your wallet.</p>
+        <p class="auth-note">Signing in with a wallet only signs a message: no transaction, no fees. Your real wallet stays on your device.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ------------------------------------------------------------ app -->
+  <div id="app" class="app" hidden>
+    <header class="topbar">
+      <a class="brand" href="../index.html"><img src="../elyde-logo.svg" alt="Elyde"></a>
+      <div class="topbar-mid">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="machine-label">Cloud computer</span>
+        <span class="sep">/</span>
+        <span id="project-label" class="muted">workspace</span>
+      </div>
+      <select id="project-select" class="project-select" aria-label="Select project"></select>
+      <div class="topbar-right">
+        <a class="top-link" href="https://elyde.fun/docs/" target="_blank" rel="noopener">Docs</a>
+        <span class="cluster-pill" id="cluster-pill" title="Elysium network">testnet</span>
+        <button type="button" class="credit-pill" id="billing-open" title="Billing"><span class="credit-dot" aria-hidden="true"></span><span id="credit">$25.00</span></button>
+        <button id="account-open" class="account-btn" type="button" title="Account" aria-label="Account"><span class="avatar" aria-hidden="true"></span><span id="email" class="email"></span><span id="role-badge" class="role-badge" hidden>admin</span></button>
+        <button id="logout" class="btn ghost small" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="sidebar" aria-label="Workspace">
+        <div class="side-head">
+          <span>Projects</span>
+          <button id="new-project" class="icon-btn" type="button" title="New project" aria-label="New project">+</button>
+        </div>
+        <ul id="projects" class="projects"></ul>
+        <div class="side-empty" id="projects-empty" hidden>No projects yet. Create one to get started.</div>
+
+        <div class="side-section">
+          <div class="side-head"><span>Machine</span><span class="live"><i aria-hidden="true"></i>running</span></div>
+          <dl class="machine">
+            <div><dt>vCPU</dt><dd id="m-cpu">—</dd></div>
+            <div><dt>Memory</dt><dd id="m-ram">—</dd></div>
+            <div><dt>Disk free</dt><dd id="m-disk">—</dd></div>
+            <div><dt>Sandbox</dt><dd id="m-sandbox">—</dd></div>
+          </dl>
+        </div>
+
+        <div class="side-section">
+          <div class="side-head"><span>Agents</span><button type="button" class="side-link" data-tab-link="agents">Manage</button></div>
+          <ul id="side-agents" class="side-agents"></ul>
+        </div>
+
+        <div class="side-section">
+          <div class="side-head"><span>Quick start</span></div>
+          <div class="quick">
+            <button type="button" data-quick="pwd">pwd</button>
+            <button type="button" data-quick="ls">ls</button>
+            <button type="button" data-quick="cast chain-id">cast chain-id</button>
+            <button type="button" data-quick="cast block-number">cast block-number</button>
+          </div>
+        </div>
+
+        <div class="side-warn" id="side-warn" hidden></div>
+        <div class="side-foot"><a href="../index.html">← Back to elyde.fun</a></div>
+      </aside>
+
+      <main class="main">
+        <div class="tabs" role="tablist" aria-label="Workspace panels">
+          <button type="button" data-tab="terminal" class="on" role="tab" aria-selected="true">Terminal</button>
+          <button type="button" data-tab="files" role="tab" aria-selected="false">Files</button>
+          <button type="button" data-tab="agents" role="tab" aria-selected="false">Agents</button>
+          <button type="button" data-tab="tasks" role="tab" aria-selected="false">Tasks</button>
+          <button type="button" data-tab="history" role="tab" aria-selected="false">History</button>
+          <button type="button" data-tab="deploy" role="tab" aria-selected="false">Deploy</button>
+          <button type="button" data-tab="preview" role="tab" aria-selected="false">Preview</button>
+          <button type="button" data-tab="admin" role="tab" aria-selected="false" id="admin-tab" hidden>Admin</button>
+          <span class="tabs-spacer"></span>
+          <span id="conn-status" class="conn">disconnected</span>
+        </div>
+
+        <section id="panel-terminal" class="panel on" role="tabpanel" aria-label="Terminal">
+          <div class="terminal-wrap">
+            <div class="terminal-head">
+              <span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span id="term-title">shell</span>
+              <div class="term-actions">
+                <button id="term-clear" class="btn ghost small" type="button">Clear</button>
+                <button id="term-restart" class="btn ghost small" type="button">Restart</button>
+              </div>
+            </div>
+            <div id="terminal" class="terminal" aria-label="Terminal"></div>
+            <div id="term-blocked" class="term-blocked" hidden>
+              <p class="tb-title">Terminal not available yet</p>
+              <p id="term-blocked-msg"></p>
+              <button type="button" class="btn primary small" id="term-topup" hidden>Top up credit</button>
+              <p class="tb-sub">You can still create projects from templates, edit files and use Preview.</p>
+            </div>
+            <div class="term-foot">Tip: paste with <kbd>Ctrl</kbd>+<kbd>V</kbd>. Agents use your own provider accounts. Never paste a seed phrase or a production private key here.</div>
+          </div>
+        </section>
+
+        <section id="panel-files" class="panel" role="tabpanel" aria-label="Files">
+          <div class="files" id="files">
+            <div class="tree-wrap">
+              <div class="pane-head">
+                <span>Explorer</span>
+                <button id="tree-refresh" class="icon-btn" type="button" title="Refresh files" aria-label="Refresh files">↻</button>
+              </div>
+              <div id="tree" class="tree"></div>
+            </div>
+            <div class="viewer-wrap">
+              <div class="pane-head">
+                <span id="file-path">No file selected</span>
+                <div class="file-actions">
+                  <button id="file-edit-btn" class="btn ghost small" type="button" disabled>Edit</button>
+                  <button id="file-save" class="btn ghost small" type="button" disabled>Save</button>
+                </div>
+              </div>
+              <pre id="file-view" class="file-view empty">Select a file from the explorer.</pre>
+              <textarea id="file-edit" class="file-edit" spellcheck="false" hidden aria-label="File editor"></textarea>
+              <div id="file-toast" class="file-toast" hidden></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="panel-agents" class="panel" role="tabpanel" aria-label="Agents">
+          <div class="agents-view">
+            <div class="agents-head">
+              <span class="eyebrow">Agents</span>
+              <h2>Connect your coding agents</h2>
+              <p>Sign in once with your own Claude, ChatGPT, Google or Grok account. Each button opens the sign-in in your terminal: open the link it prints on your computer, approve, and you're connected. Subscriptions and usage stay with each provider.</p>
+            </div>
+            <div id="agents" class="agents"></div>
+
+            <div class="agents-head toolchain-head">
+              <span class="eyebrow">Toolchain</span>
+              <h2>Elysium toolchain</h2>
+              <p>What's installed on your server. Network: <b id="tools-cluster">testnet</b>.</p>
+            </div>
+            <div id="toolchain" class="toolchain"></div>
+            <div class="solana-quick">
+              <button type="button" class="btn small" data-quick="mkdir -p ~/.foundry/keystores && cast wallet new ~/.foundry/keystores dev">New dev wallet</button>
+              <button type="button" class="btn small" data-quick="cast balance $(cast wallet address --account dev) --ether">Balance</button>
+              <a class="btn small" href="https://elysium.kinetiq.xyz/testnet-faucet" target="_blank" rel="noopener">Get testnet HYPE</a>
+              <button type="button" class="btn small" data-quick="cast chain-id && cast block-number">Check network</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="panel-tasks" class="panel" role="tabpanel" aria-label="Tasks">
+          <div class="fx-view">
+            <div class="fx-head">
+              <span class="eyebrow">Parallel agents</span>
+              <h2>Give several agents a task at once</h2>
+              <p>Each task runs one agent on its own copy of <b class="fx-project">this project</b>, so they never step on each other or on your files. When one is done, read its changes and apply them, or throw them away.</p>
+            </div>
+            <form id="task-form" class="task-form">
+              <div class="task-agents" id="task-agents" role="radiogroup" aria-label="Agent"></div>
+              <div class="task-input">
+                <textarea id="task-prompt" rows="2" maxlength="8000" placeholder="Describe the task, e.g. &quot;Add a decrement() function to Counter.sol with tests&quot;" aria-label="Task"></textarea>
+                <button type="submit" class="btn primary" id="task-submit">Start task</button>
+              </div>
+              <p class="form-error" id="task-error" role="alert"></p>
+            </form>
+            <div id="task-list" class="task-list"></div>
+          </div>
+        </section>
+
+        <section id="panel-history" class="panel" role="tabpanel" aria-label="History">
+          <div class="fx-view fx-split">
+            <div class="fx-col">
+              <div class="fx-head">
+                <span class="eyebrow">History</span>
+                <h2>Every change, by every agent</h2>
+                <p>Elyde saves a checkpoint of <b class="fx-project">this project</b> whenever an agent, the editor or your terminal changes it. Undo one change, or put everything back the way it was.</p>
+                <div class="fx-row"><button type="button" class="btn small" id="hist-save">Save a checkpoint now</button><button type="button" class="btn ghost small" id="hist-refresh">Refresh</button></div>
+              </div>
+              <ol id="hist-list" class="hist-list"></ol>
+            </div>
+            <div class="fx-col fx-detail" id="hist-detail">
+              <p class="fx-empty">Pick a checkpoint to see what changed.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="panel-deploy" class="panel" role="tabpanel" aria-label="Deploy">
+          <div class="fx-view">
+            <div class="fx-head">
+              <span class="eyebrow">One-click deploy</span>
+              <h2>Build, test and deploy to Elysium</h2>
+              <p>Elyde checks your dev wallet, builds <b class="fx-project">this project</b> with Foundry, runs its tests and deploys the contract. You get the contract address and the explorer link.</p>
+            </div>
+            <div class="deploy-card" id="deploy-card">
+              <div class="deploy-top">
+                <div class="seg" role="radiogroup" aria-label="Network">
+                  <label><input type="radio" name="deploy-network" value="testnet" checked><span>testnet</span></label>
+                  <label><input type="radio" name="deploy-network" value="mainnet"><span>mainnet</span></label>
+                </div>
+                <label class="check"><input type="checkbox" id="deploy-tests" checked> Run tests first</label>
+                <span class="fx-spacer"></span>
+                <button type="button" class="btn primary" id="deploy-go">Deploy</button>
+                <button type="button" class="btn ghost small" id="deploy-stop" hidden>Stop</button>
+              </div>
+              <div class="deploy-contract" id="deploy-contract" hidden></div>
+              <p class="deploy-note" id="deploy-note"></p>
+              <ol class="deploy-steps" id="deploy-steps"></ol>
+              <div class="deploy-result" id="deploy-result" hidden></div>
+              <pre class="deploy-log" id="deploy-log" hidden></pre>
+            </div>
+          </div>
+        </section>
+
+        <section id="panel-admin" class="panel" role="tabpanel" aria-label="Admin">
+          <div class="admin-view">
+            <div class="admin-stats" id="admin-stats"></div>
+
+            <div class="admin-block">
+              <div class="admin-block-head">
+                <h2>Invites</h2>
+                <form id="invite-form" class="invite-form">
+                  <label>How many <input id="inv-count" type="number" min="1" max="30" value="1"></label>
+                  <label>Uses each <input id="inv-uses" type="number" min="1" max="30" value="1"></label>
+                  <label>Expires (days, 0 = never) <input id="inv-days" type="number" min="0" max="365" value="14"></label>
+                  <label class="grow">Note <input id="inv-note" type="text" maxlength="80" placeholder="e.g. Discord friends"></label>
+                  <button type="submit" class="btn primary small">Generate</button>
+                </form>
+              </div>
+              <div class="table-wrap"><table class="admin-table" id="invites-table"></table></div>
+            </div>
+
+            <div class="admin-block">
+              <div class="admin-block-head"><h2>Billing</h2></div>
+              <form id="billing-settings" class="settings-grid">
+                <label class="wide">Receiving wallet (treasury)
+                  <input id="set-treasury" type="text" spellcheck="false" placeholder="Your Solana address — payments land here">
+                </label>
+                <label>Payment network
+                  <select id="set-cluster"><option value="devnet">devnet (test money)</option><option value="mainnet-beta">mainnet (real money)</option></select>
+                </label>
+                <label>Price per hour (USD)
+                  <input id="set-rate" type="number" min="0" max="100" step="0.01">
+                </label>
+                <label class="check"><input id="set-metering" type="checkbox"> Charge credit while a terminal is open</label>
+                <label class="check"><input id="set-billadmins" type="checkbox"> Also charge admins</label>
+                <label class="wide">Custom RPC URL <span class="muted">(optional — Helius, QuickNode…)</span>
+                  <input id="set-rpc" type="url" spellcheck="false" placeholder="https://…">
+                </label>
+                <p class="form-error wide" id="set-error" role="alert"></p>
+                <div class="wide"><button type="submit" class="btn primary small">Save billing settings</button></div>
+              </form>
+              <div class="table-wrap"><table class="admin-table" id="payments-table"></table></div>
+            </div>
+
+            <div class="admin-block">
+              <div class="admin-block-head"><h2>Users</h2><button type="button" class="btn ghost small" id="admin-refresh">Refresh</button></div>
+              <div class="table-wrap"><table class="admin-table" id="users-table"></table></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="panel-preview" class="panel" role="tabpanel" aria-label="Preview">
+          <div class="preview-wrap">
+            <div class="preview-bar">
+              <span id="preview-url">/preview/</span>
+              <div>
+                <button id="preview-reload" class="btn ghost small" type="button">Reload</button>
+                <a id="preview-open" class="btn ghost small" target="_blank" rel="noopener">Open</a>
+              </div>
+            </div>
+            <div class="preview-tools">
+              <button type="button" id="tunnel-toggle" class="btn ghost small" aria-expanded="false" aria-controls="tunnel-panel">Dev server</button>
+              <span class="preview-hint">Static preview. Live Vite, Next or anvil? Forward the port over SSH.</span>
+            </div>
+            <div id="tunnel-panel" class="tunnel-panel" hidden>
+              <div class="tunnel-row">
+                <label for="tunnel-port">Port</label>
+                <input id="tunnel-port" type="number" min="1" max="65535" value="5173" inputmode="numeric">
+                <button type="button" id="tunnel-copy" class="btn primary small">Copy SSH command</button>
+              </div>
+              <code id="tunnel-cmd">ssh -N -L 5173:127.0.0.1:5173 root@your-server</code>
+              <p>Then open <a id="tunnel-local" href="http://localhost:5173" target="_blank" rel="noopener">http://localhost:5173</a> on your computer. Replace <code>root</code> with your SSH user.</p>
+            </div>
+            <iframe id="preview" class="preview" title="Project preview" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"></iframe>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ------------------------------------------------------------ new project -->
+  <dialog id="new-project-dialog" class="dialog">
+    <h2>New project</h2>
+    <p class="sub">Start from a template or clone a public Git repository.</p>
+    <form id="new-project-form">
+      <label>Project name
+        <input id="np-name" type="text" name="name" placeholder="my-project" autocomplete="off">
+      </label>
+      <fieldset class="templates" id="np-templates">
+        <legend>Template</legend>
+      </fieldset>
+      <label>Git repository <span style="color:var(--ink-faint)">(optional)</span>
+        <input id="np-url" type="url" name="url" placeholder="https://github.com/user/repo.git" autocomplete="off">
+      </label>
+      <p class="hint">HTTPS only. If set, the template is ignored and the repository is cloned.</p>
+      <p id="np-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" id="np-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="np-submit">Create project</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ------------------------------------------------------------ account -->
+  <dialog id="account-dialog" class="dialog">
+    <h2>Account</h2>
+    <p class="sub" id="acc-sub"></p>
+
+    <div class="acc-section" id="acc-billing">
+      <div class="acc-credit"><span>Credit balance</span><b id="acc-credit">$0.00</b></div>
+      <div class="dialog-actions left"><button type="button" class="btn small" id="acc-billing-open">Billing &amp; top-up</button></div>
+    </div>
+
+    <div class="acc-section">
+      <h3>Wallet</h3>
+      <p class="acc-value mono" id="acc-wallet">No wallet linked</p>
+      <div class="dialog-actions left">
+        <button type="button" class="btn small" id="acc-link-wallet">Link wallet</button>
+        <button type="button" class="btn ghost small" id="acc-unlink-wallet" hidden>Unlink</button>
+      </div>
+      <p class="form-error" id="acc-wallet-error" role="alert"></p>
+    </div>
+
+    <div class="acc-section" id="acc-email-section">
+      <h3>Email sign-in</h3>
+      <p class="hint">Add an email + password as a backup way to sign in.</p>
+      <form id="acc-email-form">
+        <label>Email <input id="acc-email" type="email" autocomplete="email"></label>
+        <label>Password <input id="acc-email-password" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label>
+        <p class="form-error" id="acc-email-error" role="alert"></p>
+        <div class="dialog-actions left"><button type="submit" class="btn small">Save email</button></div>
+      </form>
+    </div>
+
+    <div class="acc-section" id="acc-password-section">
+      <h3>Change password</h3>
+      <form id="acc-password-form">
+        <label>Current password <input id="acc-current" type="password" autocomplete="current-password"></label>
+        <label>New password <input id="acc-new" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label>
+        <p class="hint">Other devices will be signed out.</p>
+        <p class="form-error" id="acc-password-error" role="alert"></p>
+        <div class="dialog-actions left"><button type="submit" class="btn small">Change password</button></div>
+      </form>
+    </div>
+
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="acc-close">Close</button>
+    </div>
+  </dialog>
+
+  <!-- ------------------------------------------------------------ billing -->
+  <dialog id="billing-dialog" class="dialog billing-dialog">
+    <h2>Billing</h2>
+    <div class="bill-balance">
+      <div><span>Credit</span><b id="bill-balance">$0.00</b></div>
+      <p id="bill-rate" class="hint"></p>
+    </div>
+
+    <form id="topup-form" class="topup">
+      <h3>Top up</h3>
+      <div class="seg" role="radiogroup" aria-label="Token">
+        <label><input type="radio" name="token" value="USDC" checked><span>USDC</span></label>
+        <label><input type="radio" name="token" value="SOL"><span>SOL</span></label>
+      </div>
+      <div class="amounts" id="amounts">
+        <button type="button" data-usd="5">$5</button>
+        <button type="button" data-usd="10" class="on">$10</button>
+        <button type="button" data-usd="25">$25</button>
+        <button type="button" data-usd="50">$50</button>
+        <label class="custom">$<input id="topup-usd" type="number" min="1" max="500" step="1" value="10" aria-label="Amount in USD"></label>
+      </div>
+      <p class="hint" id="topup-note"></p>
+      <p class="form-error" id="topup-error" role="alert"></p>
+      <p class="topup-status" id="topup-status" hidden></p>
+      <button type="submit" class="btn wallet-btn" id="topup-submit"><span class="sol-mark" aria-hidden="true"></span><span id="topup-label">Pay with wallet</span></button>
+      <p class="hint" id="topup-disabled" hidden>Top-ups are not open yet: the admin hasn't set a receiving wallet.</p>
+    </form>
+
+    <div class="bill-history">
+      <h3>History</h3>
+      <ul id="bill-history"></ul>
+    </div>
+
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="billing-close">Close</button>
+    </div>
+  </dialog>
+
+  <div id="app-toast" class="app-toast" hidden></div>
+
+  <script>
+    // Opened as a local file (double-click on index.html): the app needs its server.
+    if (location.protocol === 'file:') {
+      document.addEventListener('DOMContentLoaded', function () {
+        document.body.innerHTML =
+          '<div style="min-height:100vh;display:grid;place-items:center;background:#171717;color:#f1f1f2;font:15px/1.6 system-ui,sans-serif;padding:24px">' +
+          '<div style="max-width:440px"><h1 style="font-weight:500;font-size:24px;margin:0 0 12px">The app needs its server</h1>' +
+          '<p style="color:#a1a1a8;margin:0 0 10px">This page was opened as a file, so it has nothing to talk to.</p>' +
+          '<p style="color:#a1a1a8;margin:0">On this PC: double-click <b style="color:#f1f1f2">start.bat</b> in the CloudTechCoin folder, then open ' +
+          '<b style="color:#f1f1f2">http://localhost:3100/app/</b>.</p></div></div>';
+      });
+    }
+  </script>
+  <script src="./vendor/xterm.js"></script>
+  <script src="./vendor/solana-web3.iife.min.js" defer></script>
+  <script src="./vendor/addon-fit.js"></script>
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./features.js"></script>
+</body>
+</html>

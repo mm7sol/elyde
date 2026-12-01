@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+server/node_modules/
+
+# Local data and secrets
+server/data/
+.env
+.env.*
+!.env.example
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Build output
+release/
+dist/
+build/
+out/
+.vercel/
+
+# Editor
+.vscode/
+.idea/

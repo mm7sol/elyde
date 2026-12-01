@@ -1,0 +1,25 @@
+:root { color-scheme: dark; --bg: #101011; --card: #1c1c1e; --line: #ffffff1a; --ink: #f1f1f2; --soft: #9d9da4; --accent: #c8f169; --accent-ink: #101011; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 32px 16px; display: grid; gap: 16px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+h2 { margin: 0 0 8px; font-size: 15px; color: var(--soft); font-weight: 500; }
+.card { background: var(--card); box-shadow: 0 0 0 1px var(--line) inset; border-radius: 12px; padding: 18px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.between { justify-content: space-between; }
+.grow { flex: 1; min-width: 220px; }
+button, select, input, .button { font: inherit; color: var(--ink); background: #262629; border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer; text-decoration: none; transition: transform 120ms ease-out, border-color 120ms ease-out; }
+button:active, .button:active { transform: scale(.97); }
+button:hover, .button:hover { border-color: #ffffff40; }
+input { cursor: text; }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 600; }
+.network { display: flex; gap: 8px; align-items: center; color: var(--soft); font-size: 13px; }
+.mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; word-break: break-all; }
+.muted { color: var(--soft); }
+.small { font-size: 13px; }
+.hint { font-size: 12px; color: var(--soft); margin: 8px 0 0; }
+.big { font-size: 30px; margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
+.small-big { font-size: 22px; margin-top: 12px; }
+a { color: var(--accent); }
+.log { min-height: 80px; max-height: 220px; overflow: auto; background: #0b0b0c; box-shadow: 0 0 0 1px var(--line) inset; border-radius: 10px; padding: 12px; font-size: 12px; color: var(--soft); white-space: pre-wrap; margin: 0; }

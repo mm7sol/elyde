@@ -1,0 +1,1 @@
+{ "name": "Smart contract (Foundry)", "description": "Solidity Counter contract with tests, built and deployed to Elysium testnet with forge. No dependencies to install.", "tags": ["elysium-chain", "solidity", "foundry"], "order": 2 }

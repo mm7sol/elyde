@@ -1,0 +1,51 @@
+/* Elyde "Olympus" theme for the workspace: same look as the Olympus site.
+   Dark teal sky, the temple drawn in code behind the panels, serif titles, meander dividers, mint accents. */
+@font-face { font-family: 'Instrument Serif'; src: url(iserif-italic.woff2) format('woff2'); font-style: italic; font-display: swap; }
+html[data-theme="olympus"] {
+  --ink: #f2fffb; --ink-soft: #dcf3ed; --ink-faint: #a9d2c8; --line: rgb(159 245 223 / .14); --line-strong: rgb(159 245 223 / .28);
+  --accent: #9ff5df; --accent-soft: rgb(159 245 223 / .16); --button-bg: #9ff5df; --button-ink: #03201b; --button-hover: #c6fbec;
+  --green: #9ff5df; --mint: #9ff5df; --amber: #ffe2a8; --red: #ffc2c2;
+  --glass: rgb(3 26 23 / .62); --term: #041512;
+}
+html[data-theme="olympus"] body {
+  background: radial-gradient(70% 55% at 72% 46%, rgb(80 210 180 / .22), transparent 70%),
+              linear-gradient(180deg, #021210 0%, #06302b 46%, #0d4a42 78%, #145a50 100%) fixed;
+}
+/* the temple, drawn in code, sits on its cloud behind the workspace */
+html[data-theme="olympus"] body::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: url(temple-glyph.png) right -120px bottom -60px / 1500px auto no-repeat; opacity: .55; }
+html[data-theme="olympus"] .app { position: relative; z-index: 1; background: none; }
+html[data-theme="olympus"] .topbar { background: rgb(2 16 14 / .7); border-bottom: 0; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); position: relative; }
+html[data-theme="olympus"] .topbar::after { content: ''; position: absolute; left: 18px; right: 18px; bottom: -7px; height: 14px; opacity: .45;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Cpath d='M0 13H6V3H16V9H11V6' fill='none' stroke='%239ff5df' stroke-width='1.4'/%3E%3Cpath d='M14 13H20V3H30' fill='none' stroke='%239ff5df' stroke-width='1.4'/%3E%3C/svg%3E") repeat-x; }
+html[data-theme="olympus"] .shell { gap: 14px; padding: 18px 14px 14px; }
+html[data-theme="olympus"] .sidebar, html[data-theme="olympus"] .main { border: 0; border-radius: 20px; background: var(--glass);
+  box-shadow: inset 0 0 0 1px var(--line), 0 40px 90px -40px rgb(0 0 0 / .7); backdrop-filter: blur(20px) saturate(1.15); -webkit-backdrop-filter: blur(20px) saturate(1.15); }
+html[data-theme="olympus"] .main { overflow: hidden; }
+html[data-theme="olympus"] .side-section { border-color: var(--line); }
+html[data-theme="olympus"] .side-head, html[data-theme="olympus"] .eyebrow { color: var(--mint); letter-spacing: .24em; }
+html[data-theme="olympus"] .project-row.on { background: linear-gradient(90deg, rgb(159 245 223 / .18), rgb(159 245 223 / .04)); box-shadow: inset 0 0 0 1px rgb(159 245 223 / .22); }
+/* tabs look like the site menu: serif italic, the active one is a mint pill */
+html[data-theme="olympus"] .tabs { background: none; border-bottom: 1px solid var(--line); gap: 4px; padding: 10px 12px; }
+html[data-theme="olympus"] .tabs button[data-tab] { border: 0; border-radius: 999px; padding: 7px 15px; font: italic 400 19px 'Instrument Serif', serif; color: var(--ink); opacity: .78; }
+html[data-theme="olympus"] .tabs button[data-tab].on { opacity: 1; background: linear-gradient(180deg, rgb(159 245 223 / .32), rgb(159 245 223 / .1)); box-shadow: inset 0 0 0 1px rgb(159 245 223 / .38); }
+/* big titles in the serif, like the site */
+html[data-theme="olympus"] .panel h2, html[data-theme="olympus"] .panel h1 { font: italic 400 40px/1.05 'Instrument Serif', serif; letter-spacing: -.01em; color: var(--ink); }
+html[data-theme="olympus"] .btn.primary, html[data-theme="olympus"] #task-submit, html[data-theme="olympus"] #deploy-go { background: var(--mint); color: #03201b; border-color: transparent; }
+html[data-theme="olympus"] .terminal-wrap { background: var(--term); margin: 0 12px 12px; border-radius: 14px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+html[data-theme="olympus"] .terminal-head { background: var(--term); border-bottom-color: var(--line); }
+html[data-theme="olympus"] .tree-wrap, html[data-theme="olympus"] .viewer-wrap { background: none; }
+html[data-theme="olympus"] .viewer-wrap pre, html[data-theme="olympus"] .viewer-wrap textarea, html[data-theme="olympus"] .code, html[data-theme="olympus"] .fx-diff, html[data-theme="olympus"] .deploy-log { background: var(--term) !important; }
+html[data-theme="olympus"] .task-card, html[data-theme="olympus"] .deploy-card, html[data-theme="olympus"] .fx-hero, html[data-theme="olympus"] .hist-item { background: rgb(159 245 223 / .05); border-color: var(--line-strong); }
+html[data-theme="olympus"] .task-agent span { border-color: var(--line-strong); }
+html[data-theme="olympus"] .task-input, html[data-theme="olympus"] #task-prompt { background: rgb(2 16 14 / .55); border-color: var(--line-strong); color: var(--ink); }
+html[data-theme="olympus"] .agent-tile, html[data-theme="olympus"] .agent-tile[data-agent] { background: rgb(159 245 223 / .1) !important; box-shadow: inset 0 0 0 1px var(--line-strong) !important; }
+html[data-theme="olympus"] .cluster-pill { color: var(--mint); border-color: var(--line-strong); background: rgb(159 245 223 / .08); }
+html[data-theme="olympus"] .dialog { background: #04201c; }
+html[data-theme="olympus"] .tabs { height: auto; min-height: 0; align-items: center; }
+html[data-theme="olympus"] .tabs button[data-tab] { height: 38px; line-height: 1; display: inline-flex; align-items: center; border-bottom: 0 !important; padding: 0 16px 2px !important; }
+html[data-theme="olympus"] { --glass: rgb(3 26 23 / .44); }
+html[data-theme="olympus"] .sidebar, html[data-theme="olympus"] .main { backdrop-filter: blur(5px) saturate(1.1); -webkit-backdrop-filter: blur(5px) saturate(1.1); }
+html[data-theme="olympus"] body::before { background-position: right -60px bottom -40px; background-size: 1700px auto; opacity: .5; }
+html[data-theme="olympus"] .theme-btn i { background: linear-gradient(180deg, #021210, #9ff5df); }
+html[data-theme="olympus"] .topbar .brand img { height: 26px !important; width: auto !important; }

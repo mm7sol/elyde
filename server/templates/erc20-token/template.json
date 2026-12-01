@@ -1,0 +1,1 @@
+{ "name": "ERC-20 token (Foundry)", "description": "Self-contained ERC-20 token with tests: set the name, symbol and supply, deploy to Elysium testnet and check balances with cast.", "tags": ["elysium-chain", "solidity", "tokens"], "order": 3 }

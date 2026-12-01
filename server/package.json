@@ -1,0 +1,28 @@
+{
+  "name": "elyde-server",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Elyde workspace server: invite-only accounts, EVM wallet sign-in, admin panel, sandboxed terminals and Elysium templates, one-click deploys, parallel agent tasks and project history.",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node test-api.mjs",
+    "invite": "node server.mjs --invite",
+    "make-admin": "node server.mjs --make-admin",
+    "reset-password": "node server.mjs --reset-password",
+    "build-sandbox": "docker build -t elyde-sandbox sandbox"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@homebridge/node-pty-prebuilt-multiarch": "^0.15.0",
+    "@noble/curves": "^1.9.7",
+    "@noble/hashes": "^1.8.0",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "express": "^5.3.0",
+    "ws": "^8.22.1"
+  }
+}

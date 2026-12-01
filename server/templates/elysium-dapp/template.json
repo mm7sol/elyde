@@ -1,0 +1,1 @@
+{ "name": "Elysium dApp", "description": "Static web app: connect MetaMask or Rabby, switch to Elysium, show your HYPE balance, sign a message and read a deployed contract. No build step, works in Preview.", "tags": ["elysium-chain", "web", "wallet"], "order": 1 }

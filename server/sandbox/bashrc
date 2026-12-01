@@ -1,0 +1,27 @@
+# Elyde sandbox shell
+export PATH="$HOME/.npm-global/bin:$HOME/.local/bin:/opt/foundry/bin:$PATH"
+export NPM_CONFIG_PREFIX="$HOME/.npm-global"
+export ELYDE_NETWORK="${ELYDE_NETWORK:-testnet}"
+
+# Point forge and cast at Elysium
+if [ "$ELYDE_NETWORK" = "mainnet" ]; then
+  export EL_CHAIN_ID=99901
+  export ETH_RPC_URL="${ETH_RPC_URL:-https://rpc.elysium.kinetiq.xyz}"
+  export EL_EXPLORER=https://elysium.kinetiq.xyz
+else
+  export EL_CHAIN_ID=99801
+  export ETH_RPC_URL="${ETH_RPC_URL:-https://testnet-rpc.elysium.kinetiq.xyz}"
+  export EL_EXPLORER=https://elysium.kinetiq.xyz/testnet-explorer
+  export EL_FAUCET=https://elysium.kinetiq.xyz/testnet-faucet
+fi
+
+alias ll='ls -lah'
+alias gs='git status'
+
+PS1='\[\e[38;5;180m\]\u@elyde\[\e[0m\]:\[\e[38;5;110m\]\w\[\e[0m\]\$ '
+
+if [ -z "$CTC_GREETED" ]; then
+  export CTC_GREETED=1
+  echo -e "\e[2mElyde sandbox · Elysium $ELYDE_NETWORK · your files live in ~/workspace\e[0m"
+  echo -e "\e[2mTip: 'cast wallet new ~/.foundry/keystores dev' creates a dev wallet. Never paste a mainnet seed phrase here.\e[0m"
+fi

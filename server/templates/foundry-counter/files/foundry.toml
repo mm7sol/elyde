@@ -1,0 +1,11 @@
+[profile.default]
+src = "src"
+out = "out"
+test = "test"
+libs = ["lib"]
+solc_version = "0.8.24"
+optimizer = true
+
+[rpc_endpoints]
+elysium_testnet = "https://testnet-rpc.elysium.kinetiq.xyz"
+elysium = "https://rpc.elysium.kinetiq.xyz"

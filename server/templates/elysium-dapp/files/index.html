@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Elysium dApp</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>Elysium dApp</h1>
+      <label class="network">Network
+        <select id="network">
+          <option value="testnet" selected>Testnet (99801)</option>
+          <option value="mainnet">Mainnet (99901)</option>
+        </select>
+      </label>
+    </header>
+
+    <section class="card">
+      <div class="row">
+        <button id="connect" class="primary">Connect wallet</button>
+        <button id="switch" hidden>Switch to Elysium</button>
+      </div>
+      <p id="address" class="mono muted">Not connected</p>
+      <p class="hint">Wallet not detected inside the Preview tab? Click <b>Open</b> to run this page in its own browser tab.</p>
+    </section>
+
+    <section class="card" id="account" hidden>
+      <div class="row between">
+        <h2>Balance</h2>
+        <button id="refresh">Refresh</button>
+      </div>
+      <p class="big"><span id="eth">—</span> HYPE</p>
+      <p class="muted small">Block <span id="block" class="mono">—</span> · <a id="explorer" target="_blank" rel="noopener">View on explorer</a></p>
+      <div class="row">
+        <a id="faucet" class="button" target="_blank" rel="noopener" href="https://elysium.kinetiq.xyz/testnet-faucet">Get testnet HYPE</a>
+        <button id="sign">Sign a message</button>
+      </div>
+    </section>
+
+    <section class="card" id="contract" hidden>
+      <h2>Read a contract</h2>
+      <p class="muted small">Paste the address of a Counter you deployed with the <i>Smart contract (Foundry)</i> template.</p>
+      <div class="row">
+        <input id="counter" class="mono grow" placeholder="0x…" spellcheck="false">
+        <button id="read">Read number()</button>
+      </div>
+      <p class="big small-big"><span id="number">—</span></p>
+    </section>
+
+    <pre id="log" class="log"></pre>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
